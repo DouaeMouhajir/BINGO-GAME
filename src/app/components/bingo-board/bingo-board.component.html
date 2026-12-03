@@ -1,0 +1,82 @@
+<div class="d-flex flex-column align-items-center mt-1">
+
+  <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-2">
+    <h3 class="fw-bold mb-0">
+      Salle BINGO : <span class="badge bg-primary px-3 py-2">{{ gameCode }}</span>
+    </h3>
+    <button class="btn btn-sm btn-bingo-yellow" (click)="copyRoomCode()">
+      {{ copied ? '✅ Copié !' : '📋 Copier' }}
+    </button>
+    <button class="btn btn-sm btn-bingo-mint" (click)="soundEnabled = !soundEnabled" title="Activer/Couper le son">
+      {{ soundEnabled ? '🔊 Son ON' : '🔇 Son OFF' }}
+    </button>
+  </div>
+
+  <div *ngIf="playersInRoom.length > 0" class="mb-2">
+    <span class="badge px-3 py-2" style="background-color: #9ecfc3; color: #222; border: 2px solid #222;">
+      👥 Joueurs ({{ playersInRoom.length }}) : {{ playersInRoom.join(' • ') }}
+    </span>
+  </div>
+
+  <div class="alert alert-info py-2 px-4 mb-3 shadow-sm" style="max-width: 520px; width: 100%; border-radius: 10px;">
+    {{ statusMessage }}
+  </div>
+
+  <!-- CARTE BINGO RETRO MEMPHIS (Identique à la maquette) -->
+  <div class="bingo-card-retro mx-auto">
+    <div class="deco-triangle-top-left"></div>
+    <div class="deco-arc-left"></div>
+    <div class="deco-yellow-stripe"></div>
+    <div class="deco-yellow-triangle"></div>
+    <div class="deco-zigzag"></div>
+
+    <!-- Titre B I N G O -->
+    <div class="bingo-title-row">
+      <span class="rays-left">=</span>
+      <span class="letter letter-b">B</span>
+      <span class="letter letter-i">I</span>
+      <span class="letter letter-n">N</span>
+      <span class="letter letter-g">G</span>
+      <span class="letter letter-o">O</span>
+      <span class="rays-right">=</span>
+    </div>
+
+    <!-- Grille 5x5 -->
+    <div class="bingo-circles-grid">
+      <div class="bingo-circle-row" *ngFor="let row of card; let r = index">
+        <div class="circle-slot"
+             *ngFor="let val of row; let c = index"
+             (click)="onCellClick(r, c)">
+          <div *ngIf="val === 0" class="free-star">
+            <span>Free<br>Space</span>
+          </div>
+          <div *ngIf="val !== 0"
+               class="number-circle"
+               [class.marked]="marked[r][c]">
+            {{ val }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn btn-bingo-yellow btn-lg mt-4 px-5 fw-bold fs-4" (click)="onDeclareBingo()">
+    🎉 BINGO !
+  </button>
+
+  <!-- Historique visuel des boules tirées (Boulier) -->
+  <div *ngIf="drawnNumbers.length > 0" class="retro-card p-3 mt-4" style="max-width: 540px; width: 100%;">
+    <div class="fw-bold mb-2" style="color: #7b1152;">
+      🎱 Boulier ({{ drawnNumbers.length }} / 75 boules tirées)
+    </div>
+    <div class="d-flex flex-wrap justify-content-center gap-1">
+      <span *ngFor="let n of drawnNumbers"
+            class="badge rounded-pill"
+            [style.background-color]="n === lastDrawn ? '#f7e31c' : '#7b1152'"
+            [style.color]="n === lastDrawn ? '#222' : '#fff'"
+            style="border: 1px solid #222; font-size: 0.85rem;">
+        {{ formatLetter(n) }}
+      </span>
+    </div>
+  </div>
+</div>

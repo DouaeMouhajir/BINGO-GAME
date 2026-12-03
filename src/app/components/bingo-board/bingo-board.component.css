@@ -1,0 +1,209 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap');
+
+.bingo-card-retro {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  padding: 18px 14px 22px 14px;
+  background-color: #f6f2ef;
+  background-image:
+    linear-gradient(to right, rgba(90, 80, 85, 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(90, 80, 85, 0.25) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border-radius: 12px;
+  border: 3px solid #222222;
+  box-shadow: 6px 6px 0px #7b1152;
+  overflow: hidden;
+  user-select: none;
+  font-family: 'Fredoka', 'Comic Sans MS', sans-serif;
+}
+
+.deco-triangle-top-left {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  width: 0;
+  height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-bottom: 24px solid #f2dc1d;
+  transform: rotate(-18deg);
+  z-index: 0;
+}
+
+.deco-arc-left {
+  position: absolute;
+  top: 52px;
+  left: -12px;
+  width: 38px;
+  height: 38px;
+  border: 10px solid #c95b78;
+  border-radius: 50%;
+  z-index: 0;
+}
+
+.deco-yellow-stripe {
+  position: absolute;
+  top: 165px;
+  left: 0;
+  width: 75px;
+  height: 22px;
+  background-color: #f2dc1d;
+  z-index: 0;
+}
+
+.deco-yellow-triangle {
+  position: absolute;
+  top: 185px;
+  right: 15px;
+  width: 0;
+  height: 0;
+  border-left: 75px solid transparent;
+  border-right: 75px solid transparent;
+  border-top: 130px solid #f2dc1d;
+  transform: rotate(15deg);
+  z-index: 0;
+}
+
+.deco-zigzag {
+  position: absolute;
+  bottom: 72px;
+  left: 10px;
+  width: 150px;
+  height: 16px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #8fc4b8,
+    #8fc4b8 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  z-index: 0;
+}
+
+.bingo-title-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.rays-left, .rays-right {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #1e1e1e;
+}
+
+.letter {
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-block;
+}
+
+.letter-b { color: #a81c22; transform: rotate(-4deg); }
+.letter-i { color: #5c4338; font-size: 2.6rem; }
+.letter-n { color: #7a1252; transform: rotate(3deg); }
+.letter-g { color: #c43235; }
+.letter-o {
+  color: #1e1e1e;
+  background-color: #9ecfc3;
+  border: 3px solid #1e1e1e;
+  border-radius: 50%;
+  padding: 0 10px;
+  font-size: 2.5rem;
+}
+
+.bingo-circles-grid {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bingo-circle-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  justify-items: center;
+}
+
+.circle-slot {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.number-circle {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-color: #7b1152;
+  color: #ffffff;
+  font-size: clamp(1.05rem, 4.2vw, 1.45rem);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.number-circle:hover {
+  transform: scale(1.08);
+  background-color: #961665;
+}
+
+.number-circle.marked {
+  background-color: #198754;
+  border: 3px solid #f7e31c;
+  transform: scale(0.95);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.4);
+}
+
+.free-star {
+  width: 100%;
+  height: 100%;
+  background-color: #f7e31c;
+  border: 2px solid #222;
+  border-radius: 38% 62% 52% 48% / 48% 38% 62% 52%;
+  color: #1e1e1e;
+  font-size: clamp(0.65rem, 2.6vw, 0.85rem);
+  font-weight: 700;
+  line-height: 1.05;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-8deg);
+  box-shadow: 2px 3px 0px #222;
+}
+
+@media (max-width: 430px) {
+  .bingo-card-retro {
+    padding: 14px 10px 18px 10px;
+  }
+  .letter {
+    font-size: 2.3rem;
+  }
+  .letter-i {
+    font-size: 2rem;
+  }
+  .letter-o {
+    font-size: 1.9rem;
+    padding: 0 8px;
+  }
+  .bingo-circles-grid {
+    gap: 5px;
+  }
+  .bingo-circle-row {
+    gap: 4px;
+  }
+}

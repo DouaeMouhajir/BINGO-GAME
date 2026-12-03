@@ -1,0 +1,311 @@
+<nav class="navbar px-4 py-2 mb-4" style="background-color: #7b1152; border-bottom: 3px solid #222222;">
+  <div class="d-flex align-items-center gap-2">
+    <span class="badge rounded-pill px-3 py-2 fs-5" style="background-color: #f7e31c; color: #222; border: 2px solid #222;">
+      BINGO
+    </span>
+    <span class="text-white fw-bold fs-5">Temps Réel</span>
+  </div>
+
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <ng-container *ngIf="isLoggedIn && !showAdminPanel">
+      <span class="badge px-3 py-2 fs-6" style="background-color: #f7e31c; color: #222; border: 2px solid #222;">
+        🏆 {{ playerWins }} réussite{{ playerWins > 1 ? 's' : '' }} / {{ playerGamesPlayed }} partie{{ playerGamesPlayed > 1 ? 's' : '' }}
+      </span>
+      <span class="badge px-3 py-2 fs-6" style="background-color: #9ecfc3; color: #222; border: 2px solid #222;">
+        👤 {{ playerName }}
+      </span>
+      <button *ngIf="inGame" class="btn btn-sm btn-bingo-yellow" (click)="resetGame()">
+        ↻ Réinitialiser
+      </button>
+      <button class="btn btn-sm btn-bingo-coral" (click)="logout()">
+        Changer de joueur
+      </button>
+    </ng-container>
+
+    <!-- Bouton discret pour accéder au Dashboard Admin -->
+    <button class="btn btn-sm btn-bingo-mint" (click)="toggleAdminPanel()">
+      {{ showAdminPanel ? '← Retour au Jeu' : '🛡️ Admin' }}
+    </button>
+  </div>
+</nav>
+
+<div class="container pb-5">
+
+  <!-- =========================================================
+       VUE 0 : DASHBOARD ADMINISTRATEUR (Protégé admin / admin123)
+       ========================================================= -->
+  <div *ngIf="showAdminPanel">
+    <div *ngIf="!isAdminAuthenticated" class="retro-card mx-auto p-4 mt-4" style="max-width: 430px;">
+      <div class="text-center mb-2">
+        <span class="badge px-3 py-2 fs-6" style="background-color: #f7e31c; color: #222; border: 2px solid #222;">
+          Accès Réservé
+        </span>
+      </div>
+      <h3 class="fw-bold text-center mb-3" style="color: #7b1152;">🛡️ Dashboard Admin</h3>
+      <div class="mb-3">
+        <label class="form-label fw-bold">Identifiant</label>
+        <input type="text" class="form-control" [(ngModel)]="adminUser" placeholder="admin">
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-bold">Mot de passe</label>
+        <input type="password" class="form-control" [(ngModel)]="adminPass" placeholder="••••••••">
+      </div>
+      <button class="btn btn-bingo-purple w-100 py-2 fs-5" (click)="loginAdmin()">
+        Se connecter →
+      </button>
+    </div>
+
+    <div *ngIf="isAdminAuthenticated && adminData">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <h2 class="fw-bold mb-0" style="color: #7b1152;">📊 Tableau de Bord Administrateur</h2>
+        <div class="d-flex gap-2">
+          <button class="btn btn-bingo-yellow" (click)="loadAdminDashboard()">↻ Actualiser</button>
+          <button class="btn btn-bingo-mint" (click)="exportCsv()">📥 Exporter CSV</button>
+        </div>
+      </div>
+
+      <!-- 4 Cartes Statistiques Clés -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+          <div class="retro-card p-3 text-center" style="background-color: #9ecfc3;">
+            <div class="fw-bold">🟢 En ligne maintenant</div>
+            <div class="display-5 fw-bold">{{ adminData.connectedPlayersNow }}</div>
+            <small>joueur(s) actif(s)</small>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="retro-card p-3 text-center" style="background-color: #f7e31c;">
+            <div class="fw-bold">👥 Total inscrits</div>
+            <div class="display-5 fw-bold">{{ adminData.totalPlayers }}</div>
+            <small>temps cumulé : {{ adminData.totalPlatformTimeFormatted }}</small>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="retro-card p-3 text-center">
+            <div class="fw-bold">🎲 Parties jouées</div>
+            <div class="display-5 fw-bold" style="color: #7b1152;">{{ adminData.totalGames }}</div>
+            <small>{{ adminData.aiGames }} Solo / {{ adminData.multiplayerGames }} Multi</small>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="retro-card p-3 text-center">
+            <div class="fw-bold">🎱 Moyenne boules</div>
+            <div class="display-5 fw-bold" style="color: #c43235;">{{ adminData.averageBallsDrawn }}</div>
+            <small>boules avant BINGO</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tableau des Joueurs Connectés & Temps Passé -->
+      <div class="retro-card p-4 mb-4">
+        <h5 class="fw-bold mb-3" style="color: #7b1152;">⏱️ Joueurs connectés & Temps passé sur l'application</h5>
+        <p *ngIf="adminData.playerConnections.length === 0" class="text-muted mb-0">Aucun joueur enregistré pour le moment.</p>
+        <div class="table-responsive" *ngIf="adminData.playerConnections.length > 0">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr style="border-bottom: 2px solid #222;">
+                <th>Statut</th>
+                <th>Joueur</th>
+                <th>Email</th>
+                <th class="text-center">Session actuelle</th>
+                <th class="text-center">Temps total connecté</th>
+                <th class="text-center">Victoires / Parties</th>
+                <th>Dernière activité</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let u of adminData.playerConnections">
+                <td>
+                  <span *ngIf="u.online" class="badge bg-success">🟢 En ligne</span>
+                  <span *ngIf="!u.online" class="badge bg-secondary">⚪ Hors ligne</span>
+                </td>
+                <td class="fw-bold">{{ u.name }}</td>
+                <td class="text-muted small">{{ u.email }}</td>
+                <td class="text-center">
+                  <span class="badge" style="background-color: #9ecfc3; color: #222; border: 1px solid #222;">
+                    {{ u.online ? u.currentSessionFormatted : '-' }}
+                  </span>
+                </td>
+                <td class="text-center fw-bold" style="color: #7b1152;">
+                  {{ u.totalConnectedFormatted }}
+                </td>
+                <td class="text-center">{{ u.wins }} 🏆 / {{ u.gamesPlayed }}</td>
+                <td class="small text-muted">{{ u.lastSeenAt | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Salles Actives en temps réel -->
+      <div class="retro-card p-4 mb-4">
+        <h5 class="fw-bold mb-3" style="color: #7b1152;">🔥 Salles de jeu actives ({{ adminData.activeRooms.length }})</h5>
+        <p *ngIf="adminData.activeRooms.length === 0" class="text-muted mb-0">Aucune salle active en ce moment.</p>
+        <div class="table-responsive" *ngIf="adminData.activeRooms.length > 0">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Code Salle</th>
+                <th>Mode</th>
+                <th>Statut</th>
+                <th>Joueurs</th>
+                <th>Boules tirées</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let r of adminData.activeRooms">
+                <td><span class="badge bg-primary">{{ r.gameCode }}</span></td>
+                <td>{{ r.mode }}</td>
+                <td><span class="badge bg-warning text-dark">{{ r.status }}</span></td>
+                <td>{{ r.players.join(', ') }}</td>
+                <td>{{ r.drawnCount }} / 75</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Historique des parties -->
+      <div class="retro-card p-4">
+        <h5 class="fw-bold mb-3" style="color: #7b1152;">📜 Historique complet des parties</h5>
+        <p *ngIf="adminData.recentGames.length === 0" class="text-muted mb-0">Aucune partie terminée pour le moment.</p>
+        <div class="table-responsive" *ngIf="adminData.recentGames.length > 0">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Mode</th>
+                <th>Gagnant</th>
+                <th>Boules tirées</th>
+                <th>Date de fin</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let g of adminData.recentGames">
+                <td class="fw-bold">{{ g.gameCode }}</td>
+                <td>{{ g.mode }}</td>
+                <td><span class="badge" style="background-color: #f7e31c; color: #222; border: 1px solid #222;">🏆 {{ g.winnerName }}</span></td>
+                <td>{{ g.totalNumbersDrawn }}</td>
+                <td class="small text-muted">{{ g.endedAt | date:'dd/MM/yyyy HH:mm' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VUE 1 : CONNEXION JOUEUR (Identique à la maquette)
+       ========================================================= -->
+  <div *ngIf="!showAdminPanel && !isLoggedIn" class="retro-card mx-auto p-4 mt-4" style="max-width: 450px;">
+    <div class="text-center mb-3">
+      <span class="badge px-3 py-2 mb-2 fs-6" style="background-color: #9ecfc3; color: #222; border: 2px solid #222;">
+        Bienvenue
+      </span>
+      <h3 class="fw-bold" style="color: #7b1152;">Entrer dans le salon</h3>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-bold">Nom / Pseudo</label>
+      <input type="text" class="form-control" [(ngModel)]="playerName" placeholder="Ex: Youssef">
+    </div>
+    <div class="mb-4">
+      <label class="form-label fw-bold">Email</label>
+      <input type="email" class="form-control" [(ngModel)]="playerEmail" placeholder="joueur@exemple.com">
+    </div>
+    <button class="btn btn-bingo-purple w-100 py-2 fs-5" (click)="login()">
+      Continuer →
+    </button>
+  </div>
+
+  <!-- =========================================================
+       VUE 2 : LOBBY + TABLEAU D'ÉCOLE + CRÉER/REJOINDRE + PALMARÈS
+       ========================================================= -->
+  <div *ngIf="!showAdminPanel && isLoggedIn && !inGame">
+
+    <!-- Tableau noir d'école comique avec les règles -->
+    <div class="school-chalkboard mx-auto p-4 mb-4" style="max-width: 820px;">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="chalk-title fw-bold">🎓 Leçon du jour : Comment gagner au BINGO ?</span>
+        <span class="fs-4">✏️ 📐</span>
+      </div>
+      <ul class="chalk-list list-unstyled mb-0 mt-2">
+        <li>1️⃣ <span class="chalk-highlight">La case cadeau :</span> Ton étoile jaune <b>"Free Space"</b> au centre est déjà cochée !</li>
+        <li>2️⃣ <span class="chalk-highlight">Ouvre l'œil :</span> Toutes les 4 secondes, une boule est tirée. Clique sur le numéro dans ta grille pour le cocher en vert.</li>
+        <li>3️⃣ <span class="chalk-highlight">Zéro triche :</span> Impossible de cocher un numéro qui n'est pas encore sorti !</li>
+        <li>4️⃣ <span class="chalk-highlight">5 alignés = BINGO !</span> Complète une ligne, colonne ou diagonale et appuie vite sur <b>🎉 BINGO !</b> (Faux Bingo = 5s de pénalité).</li>
+      </ul>
+      <div class="chalk-eraser" title="Brosse à tableau"></div>
+    </div>
+
+    <!-- Deux cartes Créer / Rejoindre identiques à la maquette -->
+    <div class="row g-4 justify-content-center">
+      <div class="col-md-5">
+        <div class="retro-card p-4 h-100 d-flex flex-column">
+          <h4 class="fw-bold" style="color: #7b1152;">🎲 Créer une partie</h4>
+          <p class="text-muted small mb-2">Choisis ton adversaire et lance le tirage :</p>
+          <select class="form-select my-3" [(ngModel)]="gameMode">
+            <option value="AI_NORMAL">Solo contre Machine</option>
+            <option value="AI_FAST">Solo contre Machine (Rapide - 2s)</option>
+            <option value="MULTIPLAYER">Multijoueur en ligne</option>
+          </select>
+          <button class="btn btn-bingo-yellow w-100 py-2 mt-auto" (click)="createGame()">
+            Créer la salle
+          </button>
+        </div>
+      </div>
+
+      <div class="col-md-5">
+        <div class="retro-card p-4 h-100 d-flex flex-column">
+          <h4 class="fw-bold" style="color: #7b1152;">🔑 Rejoindre une partie</h4>
+          <p class="text-muted small mb-2">Saisis le code à 6 caractères de ton ami :</p>
+          <input type="text" class="form-control my-3 text-uppercase" [(ngModel)]="joinCode" placeholder="CODE SALLE (EX: A8K29P)">
+          <button class="btn btn-bingo-mint w-100 py-2 mt-auto" (click)="joinGame()">
+            Rejoindre
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Palmarès des joueurs -->
+    <div *ngIf="leaderboard.length > 0" class="retro-card mx-auto p-4 mt-4" style="max-width: 820px;">
+      <h5 class="fw-bold mb-3" style="color: #7b1152;">🏆 Palmarès & Réussites des joueurs</h5>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr style="border-bottom: 2px solid #222;">
+              <th>#</th>
+              <th>Joueur</th>
+              <th class="text-center">Parties jouées</th>
+              <th class="text-center">Réussites (BINGO)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of leaderboard; let i = index">
+              <td class="fw-bold">{{ i + 1 }}</td>
+              <td class="fw-semibold">{{ p.name }}</td>
+              <td class="text-center">{{ p.gamesPlayed }}</td>
+              <td class="text-center">
+                <span class="badge px-3 py-1" style="background-color: #f7e31c; color: #222; border: 1px solid #222;">
+                  {{ p.wins }} 🏆
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VUE 3 : PLATEAU DE JEU (Identique à la maquette)
+       ========================================================= -->
+  <div *ngIf="!showAdminPanel && inGame" class="text-center">
+    <button *ngIf="isHost" class="btn btn-bingo-yellow px-4 py-2 mb-3 fs-5" (click)="startGame()">
+      ▶ Démarrer le tirage automatique
+    </button>
+
+    <app-bingo-board (bingoWon)="refreshStats()"></app-bingo-board>
+  </div>
+</div>
