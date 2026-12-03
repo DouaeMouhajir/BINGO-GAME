@@ -1,5 +1,7 @@
 # 🎲 BINGO Temps Réel
 
+![page2](images/page2.png)
+
 ## Description
 
 **BINGO Temps Réel** est une application web interactive de BINGO en temps réel développée dans le cadre d'un projet académique en **Génie Logiciel et Intelligence Artificielle** à l'**ENSA Fès**, réalisée par **Chaymae Faouzi** et **Douae Mouhajir**.
@@ -22,6 +24,9 @@ L'application combine :
 - Affichage en direct du joueur actif et de son ratio de réussites / parties jouées.
 - Bouton **Changer de joueur** pour basculer rapidement d'un profil à un autre.
 
+  ![pagelogin](images/pagelogin.png)
+
+
 ## 🏠 Salon & Gestion des Salles
 
 - Tableau **Leçon du jour** rappelant les règles du jeu (case centrale *Free Space*, tirage automatique, contrôle anti-triche, alignement de 5 cases et pénalité de 5 secondes en cas de faux BINGO).
@@ -29,6 +34,9 @@ L'application combine :
 - Jonction d'une partie existante grâce à un **code de salle à 6 caractères** (ex. `A8K29P`).
 - Bouton **Copier** pour partager instantanément le code de la salle.
 - Contrôles rapides en partie : bouton **Son On / Off** et bouton **Réinitialiser**.
+
+   ![page1](images/page1.png)
+
 
 ## 🎯 Déroulement de la Partie & Multijoueur
 
@@ -53,6 +61,9 @@ L'application combine :
   - Moyenne de boules tirées avant un BINGO
 - **Suivi détaillé des joueurs** : statut (*En ligne* / *Hors ligne*), nom, e-mail, durée de la session actuelle, temps total connecté, ratio victoires/parties et dernière activité.
 - Boutons **Actualiser** et **Exporter CSV** pour télécharger les statistiques.
+
+  ![dashboard1](images/dashboard1.png)
+
 
 ---
 
@@ -221,5 +232,6 @@ Projet réalisé dans le cadre du cursus :
 **Génie Logiciel et Intelligence Artificielle**
 
 Réalisé par : **Chaymae Faouzi** et **Douae Mouhajir**
+Encadré par : **Prof.khamlichi**
 
 **ENSA Fès**
